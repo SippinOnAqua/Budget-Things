@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Budget</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+  <!-- iOS app-ish tings -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Budget">
+
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      color-scheme: dark;
+      --bg: #02030a;
+      --card: #090b18;
+      --card-soft: #020617;
+      --accent-grad: linear-gradient(135deg, #ff6a3d, #f72585, #4f46e5);
+      --accent: #f97316;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --danger: #ef4444;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --border: #1f2933;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #020617 0, #02030a 40%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .screen {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      padding: 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* top bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-pill {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .month-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.85);
+      border: 1px solid rgba(148,163,184,0.3);
+      font-size: 12px;
+    }
+
+    .month-switch button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 16px;
+      padding: 0 6px;
+      cursor: pointer;
+    }
+
+    .month-label {
+      font-weight: 500;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* summary card */
+    .card-summary {
+      background: var(--accent-grad);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.7);
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      align-items: flex-start;
+    }
+
+    .summary-label {
+      font-size: 13px;
+      opacity: 0.95;
+    }
+
+    .summary-amount {
+      margin-top: 4px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .summary-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.35);
+      font-size: 11px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .summary-row .label {
+      opacity: 0.9;
+    }
+
+    .summary-row .value {
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .summary-row .value.positive {
+      color: #4ade80;
+    }
+
+    .summary-row .value.negative {
+      color: var(--danger);
+    }
+
+    /* generic cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border: 1px solid rgba(15,23,42,0.7);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+	
+	/* collapsible cards */
+	.card.collapsible .card-header {
+	cursor: pointer;
+	}
+
+	.card.collapsed .table,
+	.card.collapsed .card-footer-text {
+	display: none;
+	}
+
+	
+    /* “table” */
+    .table {
+      margin-top: 4px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid rgba(31,41,55,0.7);
+      background: linear-gradient(to bottom, #020617, #02040c);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      align-items: center;
+      padding: 6px 10px;
+      border-bottom: 1px solid rgba(31,41,55,0.75);
+      font-size: 13px;
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .cell-label {
+      font-weight: 500;
+    }
+
+    .cell-label.muted {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .cell-input {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .cell-input span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .money-input {
+      width: 90px;
+      max-width: 100%;
+      padding: 4px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(51,65,85,0.9);
+      background: #020617;
+      color: var(--text);
+      font-size: 13px;
+      text-align: right;
+      outline: none;
+    }
+
+    .money-input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 1px rgba(59,130,246,0.6);
+    }
+
+    .section-label {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(75,85,99,0.9);
+      font-size: 10px;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .tag-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .card-footer-text {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-strong {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.8);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .pill-strong.negative {
+      border-color: rgba(248,113,113,0.9);
+      color: #fecaca;
+    }
+
+    .pill-strong.positive {
+      border-color: rgba(74,222,128,0.9);
+      color: #bbf7d0;
+    }
+
+    .pill-strong neutral {
+      border-color: rgba(148,163,184,0.9);
+    }
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <header class="top-bar">
+      <div class="brand-left">
+        <div class="logo-pill">£</div>
+        <div class="brand-text">
+          <span class="brand-name">Roman's Expense Tracker</span>
+          <span class="brand-sub">Local · On-device only</span>
+        </div>
+      </div>
+      <div class="month-switch">
+        <button id="prev-month" aria-label="Previous month">‹</button>
+        <span class="month-label" id="month-label">November 2025</span>
+        <button id="next-month" aria-label="Next month">›</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- summary -->
+      <section class="card-summary">
+        <div class="summary-top">
+          <div>
+            <div class="summary-label">Expendable income</div>
+            <div class="summary-amount" id="summary-expendable">£0.00</div>
+          </div>
+          <div class="summary-pill">
+            <span id="summary-income">Income £0.00</span> ·
+            <span id="summary-expenses">Expenses £0.00</span>
+          </div>
+        </div>
+        <div class="summary-row">
+          <div>
+            <div class="label">Committed bills</div>
+            <div class="value" id="summary-bills">£0.00</div>
+          </div>
+          <div>
+            <div class="label">Test expenses</div>
+            <div class="value negative" id="summary-test">£0.00</div>
+          </div>
+        </div>
+        <div class="summary-row">
+          <div>
+            <div class="label">Planned savings</div>
+            <div class="value" id="summary-savings">£0.00</div>
+          </div>
+          <div>
+            <div class="label">Per day (until next payday)</div>
+            <div class="value" id="summary-perday">£0.00</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Income -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Income</div>
+            <div class="card-sub">Money that hits your account this month</div>
+          </div>
+        </div>
+        <div class="table" id="income-table"></div>
+        <div class="card-footer-text">
+          <span>Total income</span>
+          <span class="pill-strong positive" id="income-total">£0.00</span>
+        </div>
+      </section>
+
+      <!-- Expenses -->
+      <section class="card" id="expenses-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Expenses</div>
+            <div class="card-sub">Everything that leaves your account</div>
+          </div>
+          <div class="tag">
+            <div class="tag-dot"></div>
+            fixed + subs
+          </div>
+        </div>
+        <div class="table" id="expenses-table"></div>
+        <div class="card-footer-text">
+          <span>Total fixed expenses</span>
+          <span class="pill-strong negative" id="expenses-total">£0.00</span>
+        </div>
+      </section>
+
+      <!-- Savings -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Saving</div>
+            <div class="card-sub">What you intentionally move aside</div>
+          </div>
+        </div>
+        <div class="table" id="savings-table"></div>
+        <div class="card-footer-text">
+          <span>Total planned savings</span>
+          <span class="pill-strong" id="savings-total">£0.00</span>
+        </div>
+      </section>
+
+      <!-- Test expenses -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Test expenses</div>
+            <div class="card-sub">Big purchases you’re considering</div>
+          </div>
+        </div>
+        <div class="table" id="test-table"></div>
+        <div class="card-footer-text">
+          <span>Total test expenses</span>
+          <span class="pill-strong negative" id="test-total">£0.00</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ---- CONFIG ----
+    const STORAGE_KEY = 'archen-budget-v1';
+
+    const monthDefinitions = [
+      { id: '2025-11', label: 'November 2025', payday: '2025-11-25' },
+      { id: '2025-12', label: 'December 2025', payday: '2025-12-25' },
+      { id: '2026-01', label: 'January 2026', payday: '2026-01-25' },
+    ];
+
+    const sectionTemplates = {
+      income: [
+        { key: 'wages', label: 'Wages' },
+        { key: 'macmini', label: 'Mac Mini' },
+        { key: 'desk', label: 'Desk' },
+      ],
+      expenses: [
+        { key: 'rent', label: 'Rent' },
+        { key: 'phone', label: 'Phone / Internet' },
+        { key: 'loan', label: 'Loan - 8 Months' },
+        { key: 'nationwide', label: 'Nationwide CC' },
+        { key: 'capitalone', label: 'Capital One CC' },
+        { key: 'food', label: 'Food' },
+        { key: 'applecare', label: 'Apple Care' },
+        { key: 'nzbfinder', label: 'NZBFinder' },
+        { key: 'chatgpt', label: 'ChatGPT' },
+        { key: 'ytpremium', label: 'YT Premium' },
+        { key: 'squarespace', label: 'Squarespace' },
+        { key: 'spotify', label: 'Spotify' },
+        { key: 'dazn', label: 'DAZN' },
+		{ key: 'extra1', label: 'Extra 1'},
+		{ key: 'extra2', label: 'Extra 2' },
+		{ key: 'extra3', label: 'Extra 3' },
+		{ key: 'extra4', label: 'Extra 4' },
+		{ key: 'extra5', label: 'Extra 5' },
+		{ key: 'extra6', label: 'Extra 6' },
+		{ key: 'extra7', label: 'Extra 7' },
+		{ key: 'extra8', label: 'Extra 8' },
+		{ key: 'extra9', label: 'Extra 9' },
+		{ key: 'extra10', label: 'Extra 10' },
+      ],
+      savings: [
+        { key: 'generic', label: 'Savings this month' },
+      ],
+      test: [
+        { key: 'klarna-ps5', label: 'Klarna PS5' },
+      ],
+    };
+
+    const defaultValues = {
+      '2025-11': {
+        income: {
+          wages: 1400,
+          macmini: 0,
+          desk: 0,
+        },
+        expenses: {
+          rent: 368,
+          phone: 82,
+          loan: 268,
+          nationwide: 100,
+          capitalone: 80,
+          food: 135,
+          applecare: 11.99,
+          nzbfinder: 23,
+          chatgpt: 19.99,
+          ytpremium: 16.99,
+          squarespace: 29.87,
+          spotify: 11.99,
+          dazn: 20,
+        },
+        savings: {
+          generic: 0,
+        },
+        test: {
+          'klarna-ps5': 140,
+        },
+      },
+    };
+
+    // ---- STATES ----
+    let appState = {
+      currentIndex: 0,
+      months: {}, 
+	  labels: {},
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          appState = JSON.parse(saved);
+        }
+      } catch (e) {
+        console.error('Failed to load state', e);
+      }
+
+      if (!appState || typeof appState !== 'object') {
+        appState = { currentIndex: 0, months: {}, labels: {} };
+      }
+	  
+	  if  (!appState.labels) appState.labels = {};
+
+      // Ensure month objects exist with template keys
+      monthDefinitions.forEach(md => {
+        if (!appState.months[md.id]) {
+          appState.months[md.id] = { income: {}, expenses: {}, savings: {}, test: {} };
+        }
+        // apply defaults for 2025-11
+        if (defaultValues[md.id]) {
+          appState.months[md.id] = {
+            ...appState.months[md.id],
+            income: { ...defaultValues[md.id].income, ...(appState.months[md.id].income || {}) },
+            expenses: { ...defaultValues[md.id].expenses, ...(appState.months[md.id].expenses || {}) },
+            savings: { ...defaultValues[md.id].savings, ...(appState.months[md.id].savings || {}) },
+            test: { ...defaultValues[md.id].test, ...(appState.months[md.id].test || {}) },
+          };
+        }
+      });
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Failed to save state', e);
+      }
+    }
+
+    function formatMoney(n) {
+      const v = Number(n) || 0;
+      const sign = v < 0 ? '-' : '';
+      return sign + '£' + Math.abs(v).toFixed(2);
+    }
+
+    function getCurrentMonthDef() {
+      return monthDefinitions[appState.currentIndex] || monthDefinitions[0];
+    }
+
+    function getMonthData() {
+      const md = getCurrentMonthDef();
+      if (!appState.months[md.id]) {
+        appState.months[md.id] = { income: {}, expenses: {}, savings: {}, test: {} };
+      }
+      return appState.months[md.id];
+    }
+	
+	//Added By Me
+	function makeLabelKey(sectionKey, rowKey) {
+	  return sectionKey + '.' + rowKey;
+	}
+
+	function getRowLabel(sectionKey, row) {
+      const k = makeLabelKey(sectionKey, row.key);
+      return appState.labels[k] || row.label;
+	}
+
+	function renameRowLabel(sectionKey, row) {
+	  const current = getRowLabel(sectionKey, row);
+      const next = prompt('New name for this row:', current);
+      if (!next) return;
+
+      const k = makeLabelKey(sectionKey, row.key);
+      appState.labels[k] = next.trim();
+      saveState();
+      renderAll();
+	}
+	//Added By Me
+	function setupCollapsibles() {
+      const expensesCard = document.getElementById('expenses-card');
+      if (!expensesCard) return;
+
+      const header = expensesCard.querySelector('.card-header');
+      if (!header) return;
+
+      // mark as collapsible
+      expensesCard.classList.add('collapsible');
+
+      header.addEventListener('click', () => {
+      expensesCard.classList.toggle('collapsed');
+      });
+	}
+
+    function renderSection(sectionKey, containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+
+      const md = getMonthData();
+      const values = md[sectionKey] || {};
+      const template = sectionTemplates[sectionKey];
+
+      let total = 0;
+
+      template.forEach(row => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'row';
+		//Edited By Me
+        const labelDiv = document.createElement('div');
+        labelDiv.className = 'cell-label';
+        labelDiv.textContent = getRowLabel(sectionKey, row);
+
+		// allow renaming by clicking the label
+		labelDiv.style.cursor = 'pointer';
+		labelDiv.title = 'Click to rename';
+		labelDiv.addEventListener('click', () => renameRowLabel(sectionKey, row));
+
+        const inputCell = document.createElement('div');
+        inputCell.className = 'cell-input';
+
+        const pound = document.createElement('span');
+        pound.textContent = '£';
+
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.step = '0.01';
+        input.className = 'money-input';
+        const value = values[row.key] != null ? values[row.key] : 0;
+        input.value = value === 0 ? '' : value;
+
+        input.addEventListener('change', () => {
+          const raw = input.value.trim();
+          const num = raw === '' ? 0 : Number(raw);
+          md[sectionKey][row.key] = isNaN(num) ? 0 : num;
+          saveState();
+          renderAll(); // re-render summary + totals
+        });
+
+        inputCell.appendChild(pound);
+        inputCell.appendChild(input);
+
+        rowDiv.appendChild(labelDiv);
+        rowDiv.appendChild(inputCell);
+        container.appendChild(rowDiv);
+
+        total += Number(value) || 0;
+      });
+
+      return total;
+    }
+
+    function calculateTotals() {
+      const md = getMonthData();
+      const incomeTemplate = sectionTemplates.income;
+      const expenseTemplate = sectionTemplates.expenses;
+      const savingsTemplate = sectionTemplates.savings;
+      const testTemplate = sectionTemplates.test;
+
+      let incomeTotal = 0;
+      incomeTemplate.forEach(r => { incomeTotal += Number(md.income[r.key] || 0); });
+
+      let expensesTotal = 0;
+      expenseTemplate.forEach(r => { expensesTotal += Number(md.expenses[r.key] || 0); });
+
+      let savingsTotal = 0;
+      savingsTemplate.forEach(r => { savingsTotal += Number(md.savings[r.key] || 0); });
+
+      let testTotal = 0;
+      testTemplate.forEach(r => { testTotal += Number(md.test[r.key] || 0); });
+
+      const expendable = incomeTotal - expensesTotal - savingsTotal - testTotal;
+
+      // per-day until next payday
+      const mdDef = getCurrentMonthDef();
+      const payday = new Date(mdDef.payday);
+      const today = new Date();
+      let daysLeft = Math.round((payday - today) / (1000 * 60 * 60 * 24));
+      if (daysLeft < 1) daysLeft = 1;
+      const perDay = expendable / daysLeft;
+
+      return { incomeTotal, expensesTotal, savingsTotal, testTotal, expendable, perDay };
+    }
+
+    function renderSummary() {
+      const { incomeTotal, expensesTotal, savingsTotal, testTotal, expendable, perDay } = calculateTotals();
+
+      document.getElementById('summary-expendable').textContent = formatMoney(expendable);
+      document.getElementById('summary-income').textContent = 'Income ' + formatMoney(incomeTotal);
+      document.getElementById('summary-expenses').textContent = 'Expenses ' + formatMoney(expensesTotal);
+
+      document.getElementById('summary-bills').textContent = formatMoney(expensesTotal);
+      document.getElementById('summary-test').textContent = formatMoney(testTotal);
+      document.getElementById('summary-savings').textContent = formatMoney(savingsTotal);
+      document.getElementById('summary-perday').textContent = formatMoney(perDay);
+
+      document.getElementById('income-total').textContent = formatMoney(incomeTotal);
+      document.getElementById('expenses-total').textContent = formatMoney(expensesTotal);
+      document.getElementById('savings-total').textContent = formatMoney(savingsTotal);
+      document.getElementById('test-total').textContent = formatMoney(testTotal);
+
+      const expEl = document.getElementById('summary-expendable');
+      expEl.style.color = expendable >= 0 ? '#bbf7d0' : '#fecaca';
+    }
+
+    function renderMonthLabel() {
+      const md = getCurrentMonthDef();
+      document.getElementById('month-label').textContent = md.label;
+    }
+
+    function renderAll() {
+      renderMonthLabel();
+      renderSection('income', 'income-table');
+      renderSection('expenses', 'expenses-table');
+      renderSection('savings', 'savings-table');
+      renderSection('test', 'test-table');
+      renderSummary();
+    }
+
+    function changeMonth(delta) {
+      const maxIndex = monthDefinitions.length - 1;
+      let newIndex = appState.currentIndex + delta;
+      if (newIndex < 0) newIndex = 0;
+      if (newIndex > maxIndex) newIndex = maxIndex;
+      appState.currentIndex = newIndex;
+      saveState();
+      renderAll();
+    }
+
+    // init
+    loadState();
+    renderAll();
+	setupCollapsibles();
+
+    document.getElementById('prev-month').addEventListener('click', () => changeMonth(-1));
+    document.getElementById('next-month').addEventListener('click', () => changeMonth(1));
+  </script>
+</body>
+</html>
+	
